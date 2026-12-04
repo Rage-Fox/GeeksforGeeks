@@ -1,67 +1,33 @@
-//{ Driver Code Starts
-#include <bits/stdc++.h>
-using namespace std;
-
-
-// } Driver Code Ends
-
 class Solution {
   public:
-    bool isCyclic(int V, vector<vector<int>> &edges) {
-        // code here
-        vector<vector<int>> adj(V);
-        vector<int> degree(V);
-        queue<int> qu;
-        int count = 0;
-        for(auto &i : edges) {
-            int u = i[0], v = i[1];
-            if(u == v) return true;
-            degree[v]++;
-            adj[u].push_back(v);
-        }
-        for(int i = 0; i < V; i++) {
-            if(degree[i] == 0) qu.push(i), count++;
-        }
-        while(!qu.empty()) {
-            int curr = qu.front();
-            qu.pop();
-            for(auto i : adj[curr]) {
-                degree[i]--;
-                if(degree[i] == 0) {
-                    qu.push(i);
-                    count++;
-                }
+    bool dfs(int node, vector<vector<int>>& adj, vector<int>& vis, vector<int>& pathVis) {
+        vis[node] = 1;
+        pathVis[node] = 1;
+        for (int neighbor : adj[node]) {
+            // If neighbor is not visited
+            if (!vis[neighbor]) {
+                if (dfs(neighbor, adj, vis, pathVis))
+                    return true;
+            }
+            // If neighbor is already in current DFS path
+            else if (pathVis[neighbor]) {
+                return true;
             }
         }
-        return (count < V);
+        pathVis[node] = 0;
+        return false;
+    }
+    bool isCyclic(vector<vector<int>>& adj) {
+        // code here
+        int V = adj.size();
+        vector<int> vis(V, 0);
+        vector<int> pathVis(V, 0);
+        for (int i = 0; i < V; i++) {
+            if (!vis[i]) {
+                if (dfs(i, adj, vis, pathVis))
+                    return true;
+            }
+        }
+        return false;
     }
 };
-
-
-//{ Driver Code Starts.
-
-int main() {
-    int tc;
-    cin >> tc;
-    cin.ignore();
-    while (tc--) {
-        int V, E;
-        cin >> V >> E;
-        cin.ignore();
-        vector<vector<int>> edges;
-        for (int i = 1; i <= E; i++) {
-            int u, v;
-            cin >> u >> v;
-            edges.push_back({u, v});
-        }
-
-        Solution obj;
-        bool ans = obj.isCyclic(V, edges);
-        if (ans)
-            cout << "true\n";
-        else
-            cout << "false\n";
-    }
-    return 0;
-}
-// } Driver Code Ends
