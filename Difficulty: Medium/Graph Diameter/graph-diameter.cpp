@@ -1,33 +1,24 @@
 class Solution {
   public:
-    vector<vector<int>> adj;
-    int ans = 0;
-    int f(int node, int parent, int size){
-        priority_queue<int,vector<int>,greater<int>> pq;
-        for(auto& i : adj[node]){
-            if(i != parent){
-                pq.push(f(i,node,size+1));
+    int dfs(vector<vector<int>>& adj, vector<int> &visited, int src, int& ans){
+        visited[src] = 1;
+        int temp1 = 0;
+        for(auto nbr : adj[src]){
+            if(visited[nbr] != 1){
+                int temp2 = 1 + dfs(adj, visited, nbr, ans);
+                ans = max(ans, temp1+temp2);
+                if(temp2 >= temp1){
+                    temp1 = temp2;
+                }
             }
-            if(pq.size()>2) pq.pop();
         }
-        int maxa = 0, val = 0;
-        while(!pq.empty()){
-            int temp = pq.top();
-            maxa += temp;
-            val = max(val,temp);
-            pq.pop();
-        }
-        ans = max(maxa,ans);
-        return val+1;
+        return temp1;
     }
-    int diameter(int V, vector<vector<int>>& edges) {
+    int diameter(vector<vector<int>>& adj) {
         // Code here
-        adj.resize(V);
-        for(auto& i : edges){
-            adj[i[1]].push_back(i[0]);
-            adj[i[0]].push_back(i[1]);
-        }
-        f(0,-1,0);
+        int ans = 0;
+        vector<int> visited(adj.size(), 0);
+        dfs(adj, visited, 0, ans);
         return ans;
     }
 };
